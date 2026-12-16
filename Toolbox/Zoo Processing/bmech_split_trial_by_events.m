@@ -23,42 +23,41 @@ for i = 1:length(fl)
 
     data = zload(fl{i});
 
-    j = 0;
+    j = 1;
 
     while true
 
-        start_event = [start_name, num2str(start_num + j)];
-        end_event = [end_name, num2str(end_num + j)];
+        start_event = [start_name, num2str(j)];
+        end_event = [end_name, num2str(j)];
 
         if ~event_exists(data, start_event) || ...
                 ~event_exists(data, end_event)
             break
         end
 
-        disp(['...', start_event, ' to ', end_event])
+        disp(['partitionning data from event', start_event, ' to event', end_event])
 
-        data_new = split_trial_data( ...
-            data, ...
-            start_event, ...
-            end_event ...
-            );
+        data_new = partition_data(data,start_event, end_event);
+        fl_new = fullfile(fpath, sprintf('%s_%d%s', fname, j, ext));
 
-        if ~isempty(data_new)
+        zsave(fl_new,data_new,[start_event,' to ',end_event])
 
-            fname_cycle = fullfile( ...
-                fpath, ...
-                [fname, '_cycle_', num2str(j + 1), ext] ...
-                );
 
-            zsave(fname_cycle, data_new)
-
-        end
 
         j = j + 1;
 
     end
+
+    if j > 1
+        fprintf('Deleting original file: %s\n', fl{i});
+        delete(fl{i});
+    end
+
 end
+
 end
+
+
 
 
 function [event_name, event_num] = split_event_name(event)
